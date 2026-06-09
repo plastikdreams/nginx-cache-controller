@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 class CacheStoreTest extends TestCase
 {
     protected function setUp(): void    { parent::setUp(); Monkey\setUp(); }
-    protected function tearDown(): void { Monkey\tearDown(); parent::tearDown(); }
+    protected function tearDown(): void { \Mockery::close(); Monkey\tearDown(); parent::tearDown(); }
 
     public function testTableNameUsesWpdbPrefix(): void
     {
@@ -30,17 +30,16 @@ class CacheStoreTest extends TestCase
 
     public function testAddCallsQuery(): void
     {
-        $wpdb    = $this->makeWpdb('wp_');
-        $queries = [];
-        $wpdb->query = function (string $sql) use (&$queries): int {
-            $queries[] = $sql;
-            return 1;
-        };
+        $wpdb = \Mockery::mock();
+        $wpdb->prefix = 'wp_';
+        $wpdb->shouldReceive('prepare')->once()->andReturnArg(0);
+        $wpdb->shouldReceive('query')->once()->andReturn(1);
 
         $store = new CacheStore($wpdb);
         $store->add('abc123', 42, PageType::Singular, 'https://example.com/post/');
 
-        self::assertCount(1, $queries);
+        // Mockery verifies the call count on close()
+        self::assertTrue(true);
     }
 
     public function testGetExpireLimitReturnsFormattedDate(): void
@@ -55,15 +54,11 @@ class CacheStoreTest extends TestCase
 
     private function makeWpdb(string $prefix): object
     {
-        $wpdb          = new \stdClass();
-        $wpdb->prefix  = $prefix;
-        $wpdb->prepare = fn(string $sql, mixed ...$args) => vsprintf(
-            str_replace(['%s', '%d'], ["'%s'", '%d'], $sql),
-            $args
-        );
-        $wpdb->query       = fn() => 1;
-        $wpdb->get_results = fn() => [];
-        $wpdb->last_error  = '';
+        $wpdb = \Mockery::mock();
+        $wpdb->prefix = $prefix;
+        $wpdb->shouldReceive('prepare')->andReturnArg(0);
+        $wpdb->shouldReceive('query')->andReturn(1);
+        $wpdb->shouldReceive('get_results')->andReturn([]);
         return $wpdb;
     }
 }
