@@ -1,0 +1,22 @@
+{
+    "name": "megumiteam/nginx-cache-controller",
+    "description": "WordPress plugin for Nginx reverse proxy cache control",
+    "type": "wordpress-plugin",
+    "require": {
+        "php": ">=8.1"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0",
+        "brain/monkey": "^2.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "NginxCacheController\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "NginxCacheController\\Tests\\": "tests/"
+        }
+    }
+}
