@@ -47,7 +47,7 @@ class SiteConfigTest extends TestCase
         self::assertSame('/mnt/nginx-cache', $config->cacheDir);
     }
 
-    public function testResolveSiteFlushEnabledOverridesDefault(): void
+public function testResolveSiteFlushEnabledOverridesDefault(): void
     {
         Functions\when('get_option')
             ->alias(function (string $key, mixed $default = false): mixed {

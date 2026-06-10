@@ -45,7 +45,7 @@ register_activation_hook( __FILE__, function () {
 } );
 
 register_deactivation_hook( __FILE__, function () {
-    NginxCacheController\Core\Plugin::get_instance()->deactivation();
+    // No specific deactivation logic required at this time.
 } );
 
 // Bootstrap on plugins_loaded
@@ -56,10 +56,10 @@ add_action( 'plugins_loaded', function () {
 add_action( 'plugins_loaded', function () {
     if ( is_admin() ) {
         if ( is_multisite() ) {
-            NginxCacheController\Admin\NetworkAdminPage::get_instance()->add_hook();
+            ( new NginxCacheController\Admin\NetworkAdminPage() )->add_hook();
         }
-        NginxCacheController\Admin\AdminPage::get_instance()->add_hook();
-        NginxCacheController\Admin\AdminBar::get_instance()->add_hook();
+        ( new NginxCacheController\Admin\AdminPage() )->add_hook();
+        ( new NginxCacheController\Admin\AdminBar() )->add_hook();
     }
 } );
 
