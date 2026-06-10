@@ -36,7 +36,8 @@ spl_autoload_register( function ( $class ) {
 class_alias( 'NginxCacheController\\Core\\Plugin', 'NginxChampuru' );
 
 // Constants
-define( 'NGINX_CACHE_CONTROLER_URL', plugins_url( '', __FILE__ ) );
+define( 'NGINX_CHAMPURU_FILE',            __FILE__ );
+define( 'NGINX_CACHE_CONTROLER_URL',      plugins_url( '', __FILE__ ) );
 define( 'NGINX_CACHE_CONTROLER_BASE_NAME', plugin_basename( __FILE__ ) );
 
 // Activation / deactivation hooks

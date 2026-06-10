@@ -31,8 +31,8 @@ final class SiteConfig
     private static function resolveCacheDir(): string
     {
         // 定数 NCC_CACHE_DIR が定義されていればそれを優先
-        if (defined('NCC_CACHE_DIR') && file_exists(NCC_CACHE_DIR)) {
-            return NCC_CACHE_DIR;
+        if (defined('NCC_CACHE_DIR') && file_exists(\NCC_CACHE_DIR)) {
+            return \NCC_CACHE_DIR;
         }
         // サイット設定 → ネットワーク設定の順で取得
         $siteDir = (string) (get_option('nginxchampuru-cache_dir', false) ?: '');

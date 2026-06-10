@@ -91,7 +91,7 @@ final class CachingHeaders
             wp_enqueue_script('jquery');
             wp_enqueue_script(
                 'js.cookie',
-                plugins_url('js/js.cookie.js', NGINX_CHAMPURU_FILE),
+                plugins_url('js/js.cookie.js', \NGINX_CHAMPURU_FILE),
                 ['jquery'],
                 '2.2.0',
                 true,

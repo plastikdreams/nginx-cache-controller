@@ -30,7 +30,7 @@ final class Plugin
 
     public function add_hook(): void
     {
-        $data          = get_file_data(NGINX_CHAMPURU_FILE, ['version' => 'Version']);
+        $data          = get_file_data(\NGINX_CHAMPURU_FILE, ['version' => 'Version']);
         $this->version = $data['version'];
         $this->dbVersion = (string) get_option('nginxchampuru-db_version', '0');
         $this->config  = SiteConfig::resolve();
@@ -43,7 +43,7 @@ final class Plugin
         load_plugin_textdomain(
             'nginxchampuru',
             false,
-            dirname(plugin_basename(NGINX_CHAMPURU_FILE)) . '/languages',
+            dirname(plugin_basename(\NGINX_CHAMPURU_FILE)) . '/languages',
         );
 
         if (version_compare($this->version, $this->dbVersion) > 0) {
@@ -134,12 +134,12 @@ final class Plugin
 
     public function get_plugin_url(): string
     {
-        return plugins_url('', NGINX_CHAMPURU_FILE);
+        return plugins_url('', \NGINX_CHAMPURU_FILE);
     }
 
     public function get_plugin_dir(): string
     {
-        return dirname(NGINX_CHAMPURU_FILE);
+        return dirname(\NGINX_CHAMPURU_FILE);
     }
 
     public function add(): void

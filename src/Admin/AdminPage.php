@@ -112,7 +112,7 @@ final class AdminPage
 
     public function plugin_row_meta(array $links, string $file): array
     {
-        if (defined('NGINX_CACHE_CONTROLER_BASE_NAME') && NGINX_CACHE_CONTROLER_BASE_NAME === $file) {
+        if (defined('NGINX_CACHE_CONTROLER_BASE_NAME') && \NGINX_CACHE_CONTROLER_BASE_NAME === $file) {
             $links[] = sprintf(
                 '<a href="%s">%s</a>',
                 esc_url(__('http://wpbooster.net/', 'nginxchampuru')),
