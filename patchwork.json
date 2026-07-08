@@ -1,0 +1,3 @@
+{
+    "redefinable-internals": ["defined", "file_exists", "is_file", "unlink"]
+}

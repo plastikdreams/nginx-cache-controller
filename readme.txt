@@ -1,16 +1,17 @@
 === Nginx Cache Controller ===
 Contributors: miyauchi, wokamoto, amimotoami, emaildano
 Donate link: https://amimoto-ami.com/
-Tags: nginx, reverse proxy, cache
-Requires at least: 3.4
-Tested up to: 6.1.1
-Stable tag: 3.3.4
+Tags: nginx, reverse proxy, cache, multisite
+Requires at least: 5.0
+Tested up to: 6.7
+Requires PHP: 8.1
+Stable tag: 4.0.0
 
-Provides some functions of controlling Nginx proxy server cache.
+Provides functions for controlling Nginx reverse proxy cache. Supports PHP 8.5 and WordPress Multisite.
 
 == Description ==
 
-This plugin provides some functions of controlling Nginx proxy server cache.
+This plugin provides functions for controlling Nginx reverse proxy cache. Version 4.0.0 is a major release with full PHP 8.5 compatibility and WordPress Multisite support.
 
 = Security =
 
@@ -21,19 +22,36 @@ This plugin provides some functions of controlling Nginx proxy server cache.
 = Controlling cache =
 
 * Sending X-ACCEL-EXPIRES, you can specify the available period of the cache.
-* When you save your post and someone post comments, the cache is deleted automatically.
+* When you save your post and someone posts a comment, the cache is deleted automatically.
 * Add a menu on the admin bar to delete the cache.
+
+= Multisite Support =
+
+* Network-wide settings in the Network Admin panel (cache directory, cache levels, default expiry).
+* Per-site settings can override network defaults.
+* Network administrators can flush caches across all sites at once via the "Flush All Sites" button in the admin bar.
+* Supports both subdirectory and subdomain multisite configurations.
+* Each site uses its own cache table following WordPress standards (`$wpdb->prefix`).
+
+= PHP 8.5 Compatibility =
+
+* Full use of backed enums, readonly properties, match expressions, constructor property promotion, and union types.
+* Zero deprecated warnings on PHP 8.5.
 
 = Memo =
 
 * Gets comment poster's IP address by HTTP_X_FORWARDED_FOR header.
 * Fixes the issue that the permanent link setting includes index.php.
-* When the cache's expiration period is more than 86400 sec, change the value of wp_verify_nonce() same as the period.
+* When the cache's expiration period is more than 86400 sec, the value of wp_verify_nonce() is changed to the same period.
+* Define `NCC_CACHE_DIR` constant to force a specific cache directory regardless of admin settings.
 
 = WP-CLI Support =
 
 Flush all proxy caches.
 `wp nginx flush`
+
+Flush the cache for a specific URL.
+`wp nginx flush --cache=https://example.com/my-post/`
 
 Show list of all proxy caches.
 `wp nginx list --format=csv`
@@ -93,9 +111,24 @@ Setting the key for the reverse cache proxy.
 
 1. Admin Panel
 2. Adminbar
+3. Network Admin Panel (Multisite)
 
 
 == Changelog ==
+
+= 4.0.0 =
+
+* PHP 8.5 full compatibility — backed enums (FlushMode, PageType), readonly value objects (CacheConfig), match expressions, constructor property promotion, union types. Zero deprecated warnings.
+* WordPress Multisite support (Level C) — network-wide settings via Network Admin panel, per-site setting overrides, cross-site cache flush by network administrators.
+* New "Flush All Sites" button in admin bar for network administrators.
+* New Network Admin settings page for managing network-wide cache directory, cache levels, and default expiry values.
+* PSR-4 autoloading under `NginxCacheController\` namespace (no Composer required in production).
+* `class_alias('NginxCacheController\Core\Plugin', 'NginxChampuru')` ensures full backward compatibility.
+* New `NCC_CACHE_DIR` constant to force a specific cache directory.
+* `uninstall.php` now removes tables for all sites on multisite networks.
+* All existing filter names, action names, option names, and WP-CLI command names are unchanged.
+* WP-CLI `wp nginx flush --cache=<url>` now supported for flushing a specific URL.
+* Requires PHP 8.1+, WordPress 5.0+.
 
 = 3.3.4 =
 

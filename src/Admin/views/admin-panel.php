@@ -1,3 +1,16 @@
+<?php
+// src/Admin/views/admin-panel.php
+// Variables available: $plugin (Plugin instance), $defaultCacheParams, $methods
+// (injected by AdminPage::admin_panel())
+use NginxCacheController\Core\Plugin;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+if (!isset($plugin)) {
+    $plugin = Plugin::get_instance();
+}
+?>
 <div id="nginxchampuru-settings">
 
 <?php if (isset($_GET['message']) && $_GET['message'] === "true"): ?>
@@ -6,7 +19,7 @@
 
 <div class="title">
 <div id="icon-options-general" class="icon32"><br /></div>
-<h2>Nginx Cache Controller <a href="<?php echo $this->get_cacheclear_url(); ?>" class="add-new-h2"><?php _e("Flush All Caches", "nginxchampuru"); ?></a></h2>
+<h2>Nginx Cache Controller <a href="<?php echo esc_url(admin_url(sprintf('/admin-ajax.php?action=flushcache&redirect_to=%s&nonce=%s', urlencode($_SERVER['REQUEST_URI'] ?? '/'), wp_create_nonce('flushcache')))); ?>" class="add-new-h2"><?php _e("Flush All Caches", "nginxchampuru"); ?></a></h2>
 </div>
 
 <div id="poststuff">
@@ -28,13 +41,13 @@ if (!is_array($expires)) {
 ?>
 
 <table class="form-table">
-<?php foreach ($this->default_cache_params as $par => $title): ?>
+<?php foreach ($defaultCacheParams as $par => $title): ?>
 <tr>
     <?php
-        if (isset($expires[$par]) && strlen($expires[$par])) {
+        if (isset($expires[$par]) && strlen((string) $expires[$par])) {
             $expires[$par] = intval($expires[$par]);
         } else {
-            $expires[$par] = intval($nginxchampuru->get_default_expire());
+            $expires[$par] = 86400;
         }
     ?>
     <th><?php echo esc_html($title); ?></th>
@@ -49,7 +62,11 @@ if (!is_array($expires)) {
 <table class="form-table">
 <tr>
     <th><?php _e("Enable Flush Cache", "nginxchampuru"); ?></th>
-    <td><?php $this->is_enable_flush(); ?></td>
+    <td>
+        <?php $enableFlush = $plugin->is_enable_flush(); ?>
+        <label><input type="radio" id="radio-yes" name="enable_flush" value="1" <?php checked($enableFlush, true); ?> /> <?php _e("Yes", "nginxchampuru"); ?></label>
+        <label><input type="radio" id="radio-no" name="enable_flush" value="0" <?php checked($enableFlush, false); ?> /> <?php _e("No", "nginxchampuru"); ?></label>
+    </td>
 </tr>
 </table>
 
@@ -63,7 +80,7 @@ if (!is_array($expires)) {
     <td><?php
         printf(
             '<input type="text" name="cache_dir" value="%s" %s/>',
-            esc_attr($nginxchampuru->get_cache_dir()) ,
+            esc_attr($plugin->get_cache_dir()),
             (defined('NCC_CACHE_DIR') && file_exists(NCC_CACHE_DIR) ? 'readonly="readonly" ' : '')
         );
     ?></td>
@@ -73,7 +90,7 @@ if (!is_array($expires)) {
     <td><?php
         printf(
             '<input type="text" name="cache_levels" value="%s" />',
-            esc_attr($nginxchampuru->get_cache_levels())
+            esc_attr($plugin->get_cache_levels())
         );
     ?></td>
 </tr>
@@ -84,11 +101,29 @@ if (!is_array($expires)) {
 <table class="form-table">
 <tr>
     <th><?php _e("On Publish", "nginxchampuru"); ?></th>
-    <td><?php $this->get_modes_select("publish"); ?></td>
+    <td>
+        <?php
+        $publishMethod = $plugin->get_flush_method('publish');
+        echo '<select name="publish">';
+        foreach ($methods as $value => $label) {
+            printf('<option value="%s"%s>%s</option>', esc_attr($value), selected($publishMethod, $value, false), esc_html($label));
+        }
+        echo '</select>';
+        ?>
+    </td>
 </tr>
 <tr>
     <th><?php _e("On Comment Posted", "nginxchampuru"); ?></th>
-    <td><?php $this->get_modes_select("comment"); ?></td>
+    <td>
+        <?php
+        $commentMethod = $plugin->get_flush_method('comment');
+        echo '<select name="comment">';
+        foreach ($methods as $value => $label) {
+            printf('<option value="%s"%s>%s</option>', esc_attr($value), selected($commentMethod, $value, false), esc_html($label));
+        }
+        echo '</select>';
+        ?>
+    </td>
 </tr>
 </table>
 
@@ -98,7 +133,11 @@ if (!is_array($expires)) {
 <table class="form-table">
 <tr>
     <th><?php _e("Add Last modified", "nginxchampuru"); ?></th>
-    <td><?php $this->add_last_modified(); ?></td>
+    <td>
+        <?php $addLastModified = $plugin->add_last_modified(); ?>
+        <label><input type="radio" name="add_last_modified" value="1" <?php checked($addLastModified, true); ?> /> <?php _e("Yes", "nginxchampuru"); ?></label>
+        <label><input type="radio" name="add_last_modified" value="0" <?php checked($addLastModified, false); ?> /> <?php _e("No", "nginxchampuru"); ?></label>
+    </td>
 </tr>
 </table>
 
@@ -154,4 +193,3 @@ if (!is_array($expires)) {
     }
 })(jQuery);
 </script>
-
