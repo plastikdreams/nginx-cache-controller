@@ -2,6 +2,10 @@
 // src/Admin/views/network-admin-panel.php
 declare(strict_types=1);
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 $cacheDir    = get_site_option('nginxchampuru-network-cache_dir', '/var/cache/nginx');
 $cacheLevels = get_site_option('nginxchampuru-network-cache_levels', '1:2');
 $expires     = (array) get_site_option('nginxchampuru-network-default_expires', []);

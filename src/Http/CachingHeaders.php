@@ -70,9 +70,13 @@ final class CachingHeaders
 
     public function pre_comment_user_ip(): string
     {
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-            return trim($parts[0]);
+        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR']) && is_string($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+            $parts     = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+            $candidate = trim($parts[0]);
+            // The header is client-supplied; only accept a syntactically valid IP.
+            if (filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
+                return $candidate;
+            }
         }
         return $_SERVER['REMOTE_ADDR'] ?? '';
     }

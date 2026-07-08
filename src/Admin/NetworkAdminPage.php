@@ -25,12 +25,15 @@ final class NetworkAdminPage
             'none',
             '3',
         );
-        add_action('admin_head-' . $hook, [$this, 'admin_head']);
+        // load-{$hook} fires before any output, so wp_safe_redirect() still works.
+        add_action('load-' . $hook, [$this, 'admin_head']);
     }
 
     public function admin_head(): void
     {
-        if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'nginxchampuru-network-optionsave')) {
+        if (!isset($_POST['nonce']) || !is_string($_POST['nonce'])
+            || !wp_verify_nonce($_POST['nonce'], 'nginxchampuru-network-optionsave')
+        ) {
             return;
         }
         if (!current_user_can('manage_network')) {
@@ -60,7 +63,7 @@ final class NetworkAdminPage
 
     public function ajax_flush_all_sites(): never
     {
-        if (!isset($_GET['nonce']) || !wp_verify_nonce($_GET['nonce'], 'flush_all_sites')) {
+        if (!isset($_GET['nonce']) || !is_string($_GET['nonce']) || !wp_verify_nonce($_GET['nonce'], 'flush_all_sites')) {
             wp_die('Security check');
         }
         if (!current_user_can('manage_network')) {
@@ -68,7 +71,8 @@ final class NetworkAdminPage
         }
 
         (new NetworkManager())->flushAllSites();
-        wp_safe_redirect(esc_url_raw($_GET['redirect_to'] ?? network_admin_url()));
+        $redirect = $_GET['redirect_to'] ?? '';
+        wp_safe_redirect(esc_url_raw(is_string($redirect) && $redirect !== '' ? $redirect : network_admin_url()));
         exit;
     }
 }

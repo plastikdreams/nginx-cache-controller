@@ -66,14 +66,15 @@ final class FlushCache
 
     public function wp_ajax_flushthis(): never
     {
-        if (!isset($_GET['nonce']) || !wp_verify_nonce($_GET['nonce'], 'flushthis')) {
+        if (!isset($_GET['nonce']) || !is_string($_GET['nonce']) || !wp_verify_nonce($_GET['nonce'], 'flushthis')) {
             wp_die('Security check');
         }
         if (!current_user_can('flush_cache_single')) {
             wp_die('Permission denied.');
         }
 
-        $url = esc_url_raw($_GET['redirect_to'] ?? '');
+        $redirect = $_GET['redirect_to'] ?? '';
+        $url      = esc_url_raw(is_string($redirect) ? $redirect : '');
         Plugin::get_instance()->transientExec('flush_this', $url);
         wp_safe_redirect($url);
         exit;
@@ -81,7 +82,7 @@ final class FlushCache
 
     public function wp_ajax_flushcache(): never
     {
-        if (!isset($_GET['nonce']) || !wp_verify_nonce($_GET['nonce'], 'flushcache')) {
+        if (!isset($_GET['nonce']) || !is_string($_GET['nonce']) || !wp_verify_nonce($_GET['nonce'], 'flushcache')) {
             wp_die('Security check');
         }
         if (!current_user_can('flush_cache_all')) {
@@ -89,7 +90,8 @@ final class FlushCache
         }
 
         Plugin::get_instance()->transientExec('flush_cache', 'all', 0);
-        wp_safe_redirect(esc_url_raw($_GET['redirect_to'] ?? admin_url()));
+        $redirect = $_GET['redirect_to'] ?? '';
+        wp_safe_redirect(esc_url_raw(is_string($redirect) && $redirect !== '' ? $redirect : admin_url()));
         exit;
     }
 }

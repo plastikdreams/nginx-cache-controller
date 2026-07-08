@@ -40,7 +40,7 @@ final class AdminPage
         $hook = add_menu_page(
             'Nginx Cache',
             'Nginx Cache',
-            'administrator',
+            'manage_options',
             'nginx-champuru',
             [$this, 'admin_panel'],
             'none',
@@ -49,12 +49,18 @@ final class AdminPage
 
         add_action('admin_enqueue_scripts',       [$this, 'admin_menu_styles']);
         add_action('admin_print_styles-' . $hook, [$this, 'admin_styles']);
-        add_action('admin_head-' . $hook,         [$this, 'admin_head']);
+        // load-{$hook} fires before any output, so wp_safe_redirect() still works.
+        add_action('load-' . $hook,               [$this, 'admin_head']);
     }
 
     public function admin_head(): void
     {
-        if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'nginxchampuru-optionsave')) {
+        if (!isset($_POST['nonce']) || !is_string($_POST['nonce'])
+            || !wp_verify_nonce($_POST['nonce'], 'nginxchampuru-optionsave')
+        ) {
+            return;
+        }
+        if (!current_user_can('manage_options')) {
             return;
         }
 

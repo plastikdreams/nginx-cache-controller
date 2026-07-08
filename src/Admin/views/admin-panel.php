@@ -3,6 +3,10 @@
 // Variables available: $plugin (Plugin instance), $defaultCacheParams, $methods
 // (injected by AdminPage::admin_panel())
 use NginxCacheController\Core\Plugin;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 if (!isset($plugin)) {
     $plugin = Plugin::get_instance();
 }
@@ -15,7 +19,7 @@ if (!isset($plugin)) {
 
 <div class="title">
 <div id="icon-options-general" class="icon32"><br /></div>
-<h2>Nginx Cache Controller <a href="<?php echo admin_url(sprintf('/admin-ajax.php?action=flushcache&redirect_to=%s&nonce=%s', urlencode($_SERVER['REQUEST_URI'] ?? '/'), wp_create_nonce('flushcache'))); ?>" class="add-new-h2"><?php _e("Flush All Caches", "nginxchampuru"); ?></a></h2>
+<h2>Nginx Cache Controller <a href="<?php echo esc_url(admin_url(sprintf('/admin-ajax.php?action=flushcache&redirect_to=%s&nonce=%s', urlencode($_SERVER['REQUEST_URI'] ?? '/'), wp_create_nonce('flushcache')))); ?>" class="add-new-h2"><?php _e("Flush All Caches", "nginxchampuru"); ?></a></h2>
 </div>
 
 <div id="poststuff">

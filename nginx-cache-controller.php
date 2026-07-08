@@ -49,20 +49,26 @@ register_deactivation_hook( __FILE__, function () {
     // No specific deactivation logic required at this time.
 } );
 
-// Bootstrap on plugins_loaded
+// Bootstrap on plugins_loaded.
+// Priority 1: Plugin::add_hook() and CachingHeaders::add_hook() register their own
+// 'plugins_loaded' callbacks at the default priority (10). Callbacks added to the
+// priority currently being executed never run in the same request, so the bootstrap
+// must run at an earlier priority than the callbacks it registers.
 add_action( 'plugins_loaded', function () {
     NginxCacheController\Core\Plugin::get_instance()->add_hook();
-} );
+    ( new NginxCacheController\Cache\FlushCache() )->add_hook();
+    ( new NginxCacheController\Http\CachingHeaders() )->add_hook();
+    // AdminBar renders on the frontend for logged-in users, so it must be
+    // registered outside the is_admin() gate.
+    ( new NginxCacheController\Admin\AdminBar() )->add_hook();
 
-add_action( 'plugins_loaded', function () {
     if ( is_admin() ) {
         if ( is_multisite() ) {
             ( new NginxCacheController\Admin\NetworkAdminPage() )->add_hook();
         }
         ( new NginxCacheController\Admin\AdminPage() )->add_hook();
-        ( new NginxCacheController\Admin\AdminBar() )->add_hook();
     }
-} );
+}, 1 );
 
 // Multisite: create table for new sites
 if ( is_multisite() ) {

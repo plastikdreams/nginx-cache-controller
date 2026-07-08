@@ -12,6 +12,12 @@ final class CacheFileResolver
      */
     public static function resolve(string $key, string $cacheDir, string $cacheLevels): string
     {
+        // The key feeds directly into a filesystem path that is later unlink()ed.
+        // Keys are normally md5 hex, but the 'nginxchampuru_get_reverse_proxy_key'
+        // filter can return arbitrary strings, so strip anything that could
+        // introduce path traversal ('/', '\', '..', null bytes).
+        $key = (string) preg_replace('/[^A-Za-z0-9_\-]/', '', $key);
+
         $levels = explode(':', $cacheLevels);
         $parts  = [$cacheDir];
         $offset = 0;
